@@ -1,0 +1,45 @@
+name: Deploy React (Vite) to Vercel - Production
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  NODE_VERSION: ${{ vars.NODE_VERSION }}
+  INSTALL_COMMAND: ${{ vars.INSTALL_COMMAND }}
+  BUILD_COMMAND: ${{ vars.BUILD_COMMAND }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: Production
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm' # Caches npm dependencies to speed up subsequent runs
+
+      - name: Install dependencies
+        run: ${{ env.INSTALL_COMMAND }}
+
+      - name: Build project
+        run: ${{ env.BUILD_COMMAND }}
+
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v20
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          # VERCEL_ORG_ID and VERCEL_PROJECT_ID are typically required for production deployments
+          # to link the GitHub project to the correct Vercel organization and project.
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          # By default, for the 'main' branch, this action deploys to Vercel production.
+          # You can explicitly add 'vercel-args: "--prod"' if needed, but it's often redundant.
+          # If your build output directory is not 'dist' (Vite's default), specify it:
+          # working-directory: './build' # Example for a custom build output directory
